@@ -85,19 +85,19 @@ cwd = os.getcwd()
 # 	domains[name].append((domain,problem))
 
 name = "rovers"
-dir = os.path.join(cwd,"softgoals","benchmarks-with-softener","Rovers","SimpleTimeSoft")
+dir = os.path.join(cwd,"softgoals","benchmarks-with-softener","ipc3soft","Rovers")
 for domain_file in glob.glob(os.path.join(dir,"tight*domain.pddl")):
 	problem_file = domain_file.replace("domain","problem")
 	domains[name].append((domain_file,problem_file))
 
 name = "driverlog"
-dir = os.path.join(cwd,"softgoals","benchmarks-with-softener","DriverLog","SimpleTimeSoft")
+dir = os.path.join(cwd,"softgoals","benchmarks-with-softener","ipc3soft","Driverlog")
 for domain_file in glob.glob(os.path.join(dir,"tight*domain.pddl")):
 	problem_file = domain_file.replace("domain","problem")
 	domains[name].append((domain_file,problem_file))
 
 name = "satellite"
-dir = os.path.join(cwd,"softgoals","benchmarks-with-softener","Satellite","SimpleTimeSoft")
+dir = os.path.join(cwd,"softgoals","benchmarks-with-softener","ipc3soft","Satellite")
 for domain_file in glob.glob(os.path.join(dir,"tight*domain.pddl")):
 	problem_file = domain_file.replace("domain","problem")
 	domains[name].append((domain_file,problem_file))	
@@ -117,7 +117,8 @@ def add_config(configurations, expansions_per_second,
 			   ecr_resolution=1,
 			   dispatch_strawman=False,
 			   give_up_best_cost_min_agreement=5,
-			   give_up_best_cost_voters=10):
+			   give_up_best_cost_voters=10,
+			   continual_improvement=False):
 	if expansions_per_second is not None:
 		cmd_params = default_cmd_params + \
 		" --time-based-on-expansions-per-second " + str(expansions_per_second) + \
@@ -131,6 +132,12 @@ def add_config(configurations, expansions_per_second,
 		" --icaps-for-n-expansions 10 " + \
 		" --ijcai-t_u 10 "
 		name = "softgoals__eps_RT" 
+
+	if continual_improvement:
+		cmd_params = cmd_params + " --use-dispatcher BestSolutionExpiry "
+		name = name + "__ci_True"
+	else:
+		name = name + "__ci_False"
 
 	cmd_params = cmd_params + "  --ecr-resolution " + str(ecr_resolution) + " "
 	name = name + "__ecr_" + str(ecr_resolution) 
@@ -154,10 +161,12 @@ def add_config(configurations, expansions_per_second,
 #for expansions_per_second in [10, 20, 50, 100, 200, 300, 500, 1000]:
 for expansions_per_second in [None]:#10, 20, 50, 100]:
 	add_config(configurations, expansions_per_second, use_soft_goals_heuristic=False, ecr_resolution=1, dispatch_strawman=True)
-	add_config(configurations, expansions_per_second, use_soft_goals_heuristic=False, ecr_resolution=1, dispatch_strawman=False, give_up_best_cost_min_agreement=3, give_up_best_cost_voters=5)
 	add_config(configurations, expansions_per_second, use_soft_goals_heuristic=True, ecr_resolution=1, dispatch_strawman=True)
-	add_config(configurations, expansions_per_second, use_soft_goals_heuristic=True, ecr_resolution=1, dispatch_strawman=False, give_up_best_cost_min_agreement=3, give_up_best_cost_voters=5)
-	
+	add_config(configurations, expansions_per_second, use_soft_goals_heuristic=False, ecr_resolution=1, dispatch_strawman=True, continual_improvement=True)
+	add_config(configurations, expansions_per_second, use_soft_goals_heuristic=True, ecr_resolution=1, dispatch_strawman=True, continual_improvement=True)
+		
+
+
 	# add_config(configurations, expansions_per_second, ecr_resolution=5, dispatch_st
 	# # MCTS
 	# for mcts_fo in ['Mean', 'Max', 'PowerMean(4)']:

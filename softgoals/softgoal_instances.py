@@ -188,13 +188,14 @@ for d in domains:
 	for (i,(dom,prob)) in enumerate(domains[d]):
 		assert(os.path.isfile(dom))
 		assert(os.path.isfile(prob))
-		os.makedirs("res/" + d + "/" + str(i))
+		probdir = prob.split("/")[-1].replace(".pddl","")
+		os.makedirs("res/" + d + "/" + probdir)
 		for cname,c in configurations:  
 			if cname[:5] == "naive":
 				#print("(ulimit -t 200; " + c + " " + os.path.join(cwd,dom) + " " + os.path.join(cwd,prob) + " " + os.path.join(cwd,"res",d,str(i),cname) + " >& " + os.path.join(cwd,"res",d,str(i),cname + ".log)"))
-				print(c + " " + os.path.join(cwd,dom) + " " + os.path.join(cwd,prob) + " " + os.path.join(cwd,"res",d,str(i),cname) + " " + os.path.join(cwd,"res",d,str(i),cname + ".log"))
+				print(c + " " + os.path.join(cwd,dom) + " " + os.path.join(cwd,prob) + " " + os.path.join(cwd,"res",d,probdir,cname) + " " + os.path.join(cwd,"res",d,probdir,cname + ".log"))
 			else:
 				#print("(ulimit -t 200; " + c + " " + os.path.join(cwd,dom) + " " + os.path.join(cwd,prob) + " >& " + os.path.join(cwd,"res",d,str(i),cname + ".log)"))
-				print(c + " " + os.path.join(cwd,dom) + " " + os.path.join(cwd,prob) + " " + os.path.join(cwd,"res",d,str(i),cname + ".log") + " " + os.path.join(cwd, "parse_rewrite_output.sh"))
+				print(c + " " + os.path.join(cwd,dom) + " " + os.path.join(cwd,prob) + " " + os.path.join(cwd,"res",d,probdir,cname + ".log") + " " + os.path.join(cwd, "parse_rewrite_output.sh"))
 
 

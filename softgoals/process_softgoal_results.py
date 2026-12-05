@@ -4,10 +4,12 @@ import glob
 import statistics
 import sys
 
-data =  defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: list()))))
-filespec = "results.softgoalsRT.*.csv"
+# from sympy import Domain
 
-eps_vals = set()
+data =  defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: list()))))
+filespec = "results.sg.*.csv"
+
+tight_vals = set()
 confs = set()
 
 config_name = {}
@@ -19,19 +21,27 @@ for filename in glob.glob(filespec):
             #print(row)
             dpc = row[0].split("/")
             dom = dpc[-3]
-            prob = int(dpc[-2])
+            prob = dpc[-2]
+            prob_args = prob.split("__")
+            tightf = prob_args[1][1:].split("_")
+            if len(tightf) == 1:
+                tight = float(tightf[0])
+            else:
+                tight = float(tightf[0]) / float(tightf[1])
+            tight_vals.add(tight)
+            probname = prob_args[2]
+
             conf = dpc[-1]
             conf_args = conf.split("__")
             conf_args_dict = {}
             for arg in conf_args[1:]:
                 kv = arg.split("_")
                 conf_args_dict[kv[0]] = kv[1]
-            eps = conf_args_dict['eps']
-            eps_vals.add(eps)
+            
+            
             conf_only = "_".join(conf_args[2:])
             confs.add(conf_only)
             solved = "Found" in row[1] or "Plan valid" in row[1]
-            metric = float(row[-1].split(" ")[-1])
             #print(dom, prob, conf_args_dict, eps, metric)
             # if solved:
             #     makespan = float("0" + row[7])
@@ -39,31 +49,42 @@ for filename in glob.glob(filespec):
             #     total_time = float("0" + row[9])       
             #print(dom, eps, conf, prob, solved)
             if solved:
-                data[dom][prob][eps][conf_only].append(metric)
+                metric = float(row[-1].split(" ")[-1])
+                data[dom][probname][tight][conf_only].append(metric)
 
-print("conf", ",", end="")
-for conf in sorted(list(confs)):
-    print(conf, ",", end="")
-print("")    
+# print("conf", ",", end="")
+# for conf in sorted(list(confs)):
+#     print(conf, ",", end="")
+# print("")    
 
-for eps in sorted(list(eps_vals)):
-    print("\\multicolumn{4}{|c|}{EPS=" + str(eps) + "}", end=" & ")
-print("\\\\")
+# for tight in sorted(list(tight_vals)):
+#     print("\\multicolumn{4}{|c|}{tight=" + str(tight) + "}", end=" & ")
+# print("\\\\")
 
 for dom in data.keys():
-    print("\\hline")
-    print("inst\\# & \\multicolumn{4}{|c|}{{\\sc " + dom + "}}\\\\")
-    print("\\hline")
+    # print("\\hline")
+    # print("inst\\# & \\multicolumn{4}{|c|}{{\\sc " + dom + "}}\\\\")
+    # print("\\hline")
+    print("Domain: " + dom)
     for prob in data[dom].keys():
-        print(str(prob), end=" & ")
-        for eps in sorted(list(eps_vals)):
-            best_value = min([statistics.mean(data[dom][prob][eps][conf]) for conf in confs if data[dom][prob][eps][conf] is not None] + [float('inf')])
-            for conf in sorted(list(confs)):
+        print("\t", str(prob))
+        print( sorted(list(tight_vals)))  
+
+        for conf in sorted(list(confs)):
+            print("\t\t", conf, end=",")
+            for tight in sorted(list(tight_vals)):
+            # best_value = min([statistics.mean(data[dom][prob][tight][conf]) for conf in confs if data[dom][prob][tight][conf] is not None] + [float('inf')])
+            
                 #print(config_name.get(conf, conf), end=",")
-                data_str = f"{statistics.mean(data[dom][prob][eps][conf]):.2f} ({statistics.stdev(data[dom][prob][eps][conf]):.2f})"
-                if statistics.mean(data[dom][prob][eps][conf]) == best_value:
-                    print("\\textbf{" + data_str + "}", end=" & ")
+                if len(data[dom][prob][tight][conf]) > 0:
+                    data_str = f"{statistics.mean(data[dom][prob][tight][conf]):.2f} ({statistics.stdev(data[dom][prob][tight][conf]):.2f})"
                 else:
-                    print(data_str, end=" & ")
-        print("\\\\")
+                    data_str = "N/A"
+                print(data_str, end=",")
+            print("")
+                # if statistics.mean(data[dom][prob][tight][conf]) == best_value:
+                #     print("\\textbf{" + data_str + "}", end=" & ")
+                # else:
+                #     print(data_str, end=" & ")
+        # print("\\\\")
 # print(data)

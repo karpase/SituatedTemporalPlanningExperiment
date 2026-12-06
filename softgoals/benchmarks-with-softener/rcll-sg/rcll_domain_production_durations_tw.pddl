@@ -103,6 +103,9 @@
 		(wp-cap-color ?wp - workpiece ?col - cap-color)
 		(wp-on-shelf ?wp - workpiece ?m - mps ?spot - shelf-spot)
 
+		(next-free-wp ?wp - workpiece)
+		(next-wp ?wp1 - workpiece ?wp2 - workpiece)
+
         (order-delivery-window-open ?ord - order)
 
 	)
@@ -148,11 +151,13 @@
 	)
 
 	(:action bs-dispense
-		:parameters (?m - mps ?side - mps-side ?wp - workpiece ?basecol - product-base-color)
-		:precondition (and (mps-type ?m BS) (mps-state ?m PROCESSING)
+		:parameters (?m - mps ?side - mps-side ?wp - workpiece ?basecol - product-base-color ?wpnext - workpiece)
+		:precondition (and (mps-type ?m BS) (mps-state ?m PROCESSING) (next-free-wp ?wp) (next-wp ?wp ?wpnext)
 											 (bs-prepared-color ?m ?basecol) (bs-prepared-side ?m ?side)
 											 (wp-base-color ?wp BASE_NONE) (wp-unused ?wp))
 		:effect (and (wp-at ?wp ?m ?side)
+					 (not (next-free-wp ?wp))
+					 (next-free-wp ?wpnext)
 								 (not (bs-prepared-color ?m ?basecol)) (not (bs-prepared-side ?m ?side))
 								 (not (wp-base-color ?wp BASE_NONE)) (wp-base-color ?wp ?basecol)
 								 (not (wp-unused ?wp)) (wp-usable ?wp)

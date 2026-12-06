@@ -61,17 +61,24 @@ for filename in glob.glob(filespec):
 #     print("\\multicolumn{4}{|c|}{tight=" + str(tight) + "}", end=" & ")
 # print("\\\\")
 
+conf_map = {
+    "ci_False_ecr_1_dispatch-strawman_True.log": "B",
+    "ci_False_ecr_1_softgoalsheuristic_True_dispatch-strawman_True.log" : "S",
+    "ci_True_ecr_1_dispatch-strawman_True.log": "BC",
+    "ci_True_ecr_1_softgoalsheuristic_True_dispatch-strawman_True.log" : "SC"
+}
+
 for dom in data.keys():
     # print("\\hline")
     # print("inst\\# & \\multicolumn{4}{|c|}{{\\sc " + dom + "}}\\\\")
     # print("\\hline")
     print("Domain: " + dom)
     for prob in data[dom].keys():
-        print("\t", str(prob))
-        print( sorted(list(tight_vals)))  
+        print("\t", str(prob), end=",")
+        print( ",".join(map(str, sorted(list(tight_vals))))  )
 
         for conf in sorted(list(confs)):
-            print("\t\t", conf, end=",")
+            print("\t\t", conf_map[conf], end=",")
             for tight in sorted(list(tight_vals)):
             # best_value = min([statistics.mean(data[dom][prob][tight][conf]) for conf in confs if data[dom][prob][tight][conf] is not None] + [float('inf')])
             

@@ -11,7 +11,7 @@ import shlex
 import tempfile
 
 TIMEOUT = 1800
-MEMLIMIT = 8 * 1024 * 1024 * 1024
+MEMLIMIT = 4 * 1024 * 1024 * 1024
 NUM_PROCESSES = 1
 
 parser = argparse.ArgumentParser(description='Run processes in parallel')
@@ -48,6 +48,7 @@ def run_command(cmd):
 			with open(outfile_name + ".csv", "w") as outfile_csv:
 					subprocess.call([parser_cmd, outfile_name], cwd=tmpd, stdout=outfile_csv, stderr=outfile)
 			outfile.close()
+	subprocess.call(["rm", outfile_name])
 
 def read_and_execute(filename):
 	with open(filename, "r") as f:

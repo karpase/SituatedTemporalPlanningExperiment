@@ -106,8 +106,8 @@ def add_config(configurations, expansions_per_second,
 
 #for expansions_per_second in [10, 20, 50, 100, 200, 300, 500, 1000]:
 for expansions_per_second in [None]:#10, 20, 50, 100]:
-	add_config(configurations, expansions_per_second, use_soft_goals_heuristic=False, ecr_resolution=1, dispatch_strawman=True)
-	add_config(configurations, expansions_per_second, use_soft_goals_heuristic=True, ecr_resolution=1, dispatch_strawman=True)
+	# add_config(configurations, expansions_per_second, use_soft_goals_heuristic=False, ecr_resolution=1, dispatch_strawman=True)
+	# add_config(configurations, expansions_per_second, use_soft_goals_heuristic=True, ecr_resolution=1, dispatch_strawman=True)
 	add_config(configurations, expansions_per_second, use_soft_goals_heuristic=False, ecr_resolution=1, dispatch_strawman=True, continual_improvement=True)
 	add_config(configurations, expansions_per_second, use_soft_goals_heuristic=True, ecr_resolution=1, dispatch_strawman=True, continual_improvement=True)
 		
@@ -142,6 +142,6 @@ for d in domains:
 				print(c + " " + os.path.join(cwd,dom) + " " + os.path.join(cwd,prob) + " " + os.path.join(cwd,"res",d,probdir,cname) + " " + os.path.join(cwd,"res",d,probdir,cname + ".log"))
 			else:
 				#print("(ulimit -t 200; " + c + " " + os.path.join(cwd,dom) + " " + os.path.join(cwd,prob) + " >& " + os.path.join(cwd,"res",d,str(i),cname + ".log)"))
-				print(c + " " + os.path.join(cwd,dom) + " " + os.path.join(cwd,prob) + " " + os.path.join(cwd,"res",d,probdir,cname + ".log") + " " + os.path.join(cwd, "parse_rewrite_output.sh"))
+				print(c + " " + os.path.join(cwd,dom) + " " + os.path.join(cwd,prob) + " " + os.path.join(cwd,"res",d,probdir,cname + ".log") + " " + os.path.join(cwd, "softgoals", "parse_rewrite_output_ci.sh"))
 
 

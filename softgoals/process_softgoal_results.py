@@ -23,7 +23,7 @@ for filename in glob.glob(filespec):
             dom = dpc[-3]
             prob = dpc[-2]
             prob_args = prob.split("__")
-            tightf = prob_args[1][1:].split("_")
+            tightf = prob_args[1].split("_")
             if len(tightf) == 1:
                 tight = float(tightf[0])
             else:
@@ -68,6 +68,39 @@ conf_map = {
     "ci_True_ecr_1_softgoalsheuristic_True_dispatch-strawman_True.log" : "SC"
 }
 
+
+
+wins = defaultdict(lambda: defaultdict( lambda: defaultdict(lambda: 0)))
+
+for dom in data.keys():
+    for tight in sorted(list(tight_vals)):
+        for prob in data[dom].keys():
+            best_value = min([statistics.mean(data[dom][prob][tight][conf]) for conf in confs if data[dom][prob][tight][conf] is not None])
+            for conf in sorted(list(confs)):
+                if statistics.mean(data[dom][prob][tight][conf]) == best_value:
+                    wins[dom][tight][conf] = wins[dom][tight][conf] + 1
+                
+        
+print("WINS")
+for dom in data.keys():
+    print(dom, end=", ")
+    print( ",".join(map(str, sorted(list(tight_vals))))  )        
+    for conf in sorted(list(confs)):
+        print(conf_map[conf], end=", ")
+        for tight in sorted(list(tight_vals)):
+            print(wins[dom][tight][conf], end=", ")
+        print("")
+
+
+            
+            
+            
+
+            
+
+
+
+print("Detailed Results")
 for dom in data.keys():
     # print("\\hline")
     # print("inst\\# & \\multicolumn{4}{|c|}{{\\sc " + dom + "}}\\\\")
@@ -83,7 +116,9 @@ for dom in data.keys():
             # best_value = min([statistics.mean(data[dom][prob][tight][conf]) for conf in confs if data[dom][prob][tight][conf] is not None] + [float('inf')])
             
                 #print(config_name.get(conf, conf), end=",")
-                if len(data[dom][prob][tight][conf]) > 0:
+                if len(data[dom][prob][tight][conf]) == 1:
+                    data_str = f"{statistics.mean(data[dom][prob][tight][conf]):.2f}"
+                elif len(data[dom][prob][tight][conf]) > 0:
                     data_str = f"{statistics.mean(data[dom][prob][tight][conf]):.2f} ({statistics.stdev(data[dom][prob][tight][conf]):.2f})"
                 else:
                     data_str = "N/A"

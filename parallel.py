@@ -20,7 +20,9 @@ parser.add_argument('--num_processes', type=int, dest='num_processes', default=N
 parser.add_argument('--timeout', type=int, dest='timeout', default=TIMEOUT, help='process timeout in seconds')
 parser.add_argument('--memlimit', type=int, dest='memlimit', default=MEMLIMIT, help='memory limit in bytes')
 
-def run_command(cmd):
+from functools import partial
+
+def run_command(cmd, memlimit, timeout):
 	cmd_args = shlex.split(cmd)
 	outfile_name = cmd_args[-2]
 	parser_cmd = cmd_args[-1]
@@ -30,36 +32,41 @@ def run_command(cmd):
 			t1 = time.time()
 			print(cmd + "started " + str(t1))
 			try:
-				resource.setrlimit(resource.RLIMIT_AS, (args.memlimit, resource.RLIM_INFINITY))
-				resource.setrlimit(resource.RLIMIT_CPU, (args.timeout, resource.RLIM_INFINITY))
-				subprocess.call(torun, cwd=tmpd, stdout=outfile, stderr=outfile)				
-	#		except subprocess.TimeoutExpired:
-	#			print('TIMEOUT DETECTED: subprocess')
-	#			outfile.write("TIMEOUT")
+				resource.setrlimit(resource.RLIMIT_AS, (memlimit, resource.RLIM_INFINITY))
+				resource.setrlimit(resource.RLIMIT_CPU, (timeout, resource.RLIM_INFINITY))
+				subprocess.call(torun, cwd=tmpd, stdout=outfile, stderr=outfile)
 			except Exception as exc:
 				print(cmd + 'CAUGHT EXCEPTION: ' + str(exc))
 				outfile.write('CAUGHT EXCEPTION: ' + str(exc))
-				raise(exc)
+				raise
 			t2 = time.time()
-			print("ended "  + str(t2) + " --- took " + str(t2 - t1))
-			if t2 - t1 > args.timeout:
+			print("ended " + str(t2) + " --- took " + str(t2 - t1))
+			if t2 - t1 > timeout:
 				outfile.write("\nTIMEOUT")
 			outfile.flush()
 			with open(outfile_name + ".csv", "w") as outfile_csv:
-					subprocess.call([parser_cmd, outfile_name], cwd=tmpd, stdout=outfile_csv, stderr=outfile)
-			outfile.close()
+				subprocess.call([parser_cmd, outfile_name], cwd=tmpd, stdout=outfile_csv, stderr=outfile)
 	subprocess.call(["rm", outfile_name])
 
-def read_and_execute(filename):
+def read_and_execute(filename, args):
 	with open(filename, "r") as f:
 		cmds = f.readlines()
-		f.close()
 
-	pool = multiprocessing.Pool(args.num_processes)
-	pool.map(run_command, cmds, args.num_processes)
-
+	worker = partial(run_command, memlimit=args.memlimit, timeout=args.timeout)
+	with multiprocessing.Pool(args.num_processes) as pool:
+		pool.map(worker, cmds, args.num_processes)
 
 if __name__ == '__main__':
 	multiprocessing.freeze_support()
 	args = parser.parse_args()
-	read_and_execute(args.filename)
+	read_and_execute(args.filename, args)
+
+
+
+
+
+
+
+
+
+

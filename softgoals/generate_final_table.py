@@ -1,4 +1,6 @@
 import pandas as pd
+import matplotlib.pyplot as plt
+from pathlib import Path
 
 df = pd.read_csv("softgoals/per_problem_with_stdev.csv")
 
@@ -52,3 +54,54 @@ bottom = pd.concat([tt, overall])
 ttt = pd.concat([by_domain, bottom])
 print(ttt)
 ttt.to_latex("softgoals/results.tex", float_format="%.2f", multirow=True, multicolumn=True)
+
+out_dir = Path("plots")
+out_dir.mkdir(exist_ok=True)
+
+STD_COL = "stdev"  # <- the name of the stdev column in your CSV
+
+stats = (
+    df.groupby(["domain", "problem", "tight", "planner"], as_index=False)
+      .agg(mean=("score", "mean"), std=(STD_COL, "mean"))
+)
+stats["std"] = stats["std"].fillna(0)
+
+
+
+planners = ["B", "S", "BC", "SC"]
+styles = {
+    "B":  dict(color="tab:blue",   linestyle="-",  marker="o"),
+    "S":  dict(color="tab:orange", linestyle="-",  marker="s"),
+    "BC": dict(color="tab:blue",   linestyle="--", marker="o"),
+    "SC": dict(color="tab:orange", linestyle="--", marker="s"),
+}
+
+for (domain, problem), g in stats.groupby(["domain", "problem"]):
+    fig, ax = plt.subplots(figsize=(6, 4))
+
+    for planner in planners:
+        s = g[g["planner"] == planner].sort_values("tight")
+        if s.empty:
+            continue
+        ax.plot(s["tight"], s["mean"], label=planner, **styles[planner])
+        ax.fill_between(
+            s["tight"],
+            s["mean"] - s["std"],
+            s["mean"] + s["std"],
+            color=styles[planner]["color"],
+            alpha=0.12,
+        )
+
+    ax.set_title(f"{domain} / {problem}")
+    ax.set_xlabel("Tightness")
+    ax.set_ylabel("Score (lower is better)")
+    ax.set_xticks(sorted(g["tight"].unique()))
+    ax.grid(alpha=0.3)
+    ax.legend()
+    fig.tight_layout()
+
+    safe_name = f"{domain}_{problem}".replace("/", "_").replace(" ", "_")
+    fig.savefig(out_dir / f"{safe_name}.png", dpi=150)
+    plt.close(fig)  # avoids piling up open figures with many problems
+
+    print(f"\\includegraphics[width=\linewidth]{{plots/{safe_name}.png}}")

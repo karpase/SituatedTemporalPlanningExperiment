@@ -122,6 +122,17 @@ styles = {
     "SC": dict(color="tab:orange", linestyle="--", marker="s"),
 }
 
+
+plt.rcParams.update({
+    'font.size': 14,
+    'axes.titlesize': 18,
+    'axes.labelsize': 16,
+    'xtick.labelsize': 12,
+    'ytick.labelsize': 12,
+    'legend.fontsize': 12,
+    'figure.titlesize': 20,
+})
+
 for (domain, problem), g in stats.groupby(["domain", "problem"]):
     fig, ax = plt.subplots(figsize=(6, 4))
 
@@ -138,9 +149,9 @@ for (domain, problem), g in stats.groupby(["domain", "problem"]):
             alpha=0.12,
         )
 
-    ax.set_title(f"{domain} / {problem}")
-    ax.set_xlabel("Tightness")
-    ax.set_ylabel("Score (lower is better)")
+    ax.set_title(f"{domain} / {problem}", fontsize=18)
+    ax.set_xlabel("Tightness", fontsize=14)
+    ax.set_ylabel("Unsatisfied Soft Goals", fontsize=14)
     ax.set_xticks(sorted(g["tight"].unique()))
     ax.grid(alpha=0.3)
     ax.legend()

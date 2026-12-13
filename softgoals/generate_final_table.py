@@ -1,6 +1,7 @@
 import pandas as pd
 import matplotlib.pyplot as plt
 from pathlib import Path
+from scipy.stats import wilcoxon
 
 df = pd.read_csv("softgoals/per_problem_with_stdev.csv")
 
@@ -13,6 +14,13 @@ per_problem = (
 per_problem["dS"] = per_problem["B"] - per_problem["S"]
 per_problem["dSC"] = per_problem["B"] - per_problem["SC"]
 per_problem["dBC"] = per_problem["B"] - per_problem["BC"]
+
+comparisons = [("S", "B"), ("SC", "BC"), ("BC", "B"), ("SC", "S")]
+for better, worse in comparisons:
+    x, y = per_problem[better], per_problem[worse]
+    stat, p = wilcoxon(x, y, alternative="less")
+    print(f"\n{better} vs {worse}: p-value = {p}")
+
 
 # Make `tight` a string so it can share a level with the placeholder "all"
 per_problem = per_problem.reset_index()
@@ -53,7 +61,45 @@ bottom = pd.concat([tt, overall])
 
 ttt = pd.concat([by_domain, bottom])
 print(ttt)
-ttt.to_latex("softgoals/results.tex", float_format="%.2f", multirow=True, multicolumn=True)
+
+
+idx = pd.IndexSlice
+mean_cols = [("mean", c) for c in ["dS", "dSC", "dBC"]]
+
+def bold_best(row):
+    vals = row.round(2)          # compare what is actually printed
+    best = vals.max()            # d = B - X, so larger = bigger improvement over B
+    return ["font-weight: bold;" if (v == best and best > 0) else "" for v in vals]
+
+styler = (
+    ttt.style
+       .format("{:.2f}")
+       .apply(bold_best, axis=1, subset=idx[:, mean_cols])
+)
+
+latex = styler.to_latex(convert_css=True, hrules=True,
+                        multirow_align="t", multicol_align="c")
+print(latex)
+
+
+# ttt.to_latex("softgoals/results.tex", float_format="%.2f", multirow=True, multicolumn=True)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 out_dir = Path("plots")
 out_dir.mkdir(exist_ok=True)
